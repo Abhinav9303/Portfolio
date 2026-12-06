@@ -5,23 +5,24 @@ export default {
     container: {
       center: true,
       padding: {
-        DEFAULT: '1.5rem',
+        DEFAULT: '1.25rem',
         md: '2rem',
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      },
       colors: {
-        brand: {
-          400: '#60A5FA',
-          500: '#3B82F6',
-          600: '#2563EB',
+        stoneHero: '#d8d8d5',
+        obsidian: '#0b0b0d',
+        autumn: {
+          300: '#f5b971',
+          400: '#e88b47',
+          500: '#d95d39',
+          600: '#b83b2b',
         },
-      },
-      boxShadow: {
-        card: '0 10px 25px -10px rgba(59, 130, 246, 0.15)',
-      },
-      borderRadius: {
-        xl: '0.75rem',
       },
     },
   },

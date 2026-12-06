@@ -1,114 +1,147 @@
-import { Menu, X } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Leaf } from 'lucide-react';
+
+export type LeafMode = 'gentle' | 'breeze' | 'off';
 
 interface NavigationProps {
   activeSection: string;
-  setActiveSection: (section: string) => void;
+  leafMode: LeafMode;
+  onCycleLeafMode: () => void;
+  onTriggerContact: () => void;
 }
 
-export default function Navigation({ activeSection, setActiveSection }: NavigationProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const navLinks = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
+];
+
+export default function Navigation({
+  activeSection,
+  leafMode,
+  onCycleLeafMode,
+  onTriggerContact,
+}: NavigationProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-
-      const sections = ['home', 'about', 'skills', 'projects', 'contact'];
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 100 && rect.bottom >= 100) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
     };
+  }, [menuOpen]);
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [setActiveSection]);
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMobileMenuOpen(false);
+  const jumpTo = (id: string) => {
+    setMenuOpen(false);
+    if (id === 'contact') {
+      onTriggerContact();
+      return;
+    }
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  const navItems = [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'contact', label: 'Contact' },
-  ];
+  const leafLabel =
+    leafMode === 'gentle' ? 'Autumn: Calm' : leafMode === 'breeze' ? 'Autumn: Breeze' : 'Leaves: Off';
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-slate-900/95 backdrop-blur-sm shadow-lg' : 'bg-transparent'
-      }`}
-    >
-      <div className="page-container py-4">
-        <div className="flex items-center justify-between">
+    <>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 md:px-8">
           <button
-            onClick={() => scrollToSection('home')}
-            className="text-2xl font-bold text-white hover:text-brand-400 transition-colors"
+            type="button"
+            onClick={() => jumpTo('home')}
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-zinc-100 backdrop-blur-md transition hover:border-amber-400/50 hover:text-amber-300"
           >
-            Abhinav
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" />
+            <span>Abhinav</span>
+            <span className="hidden text-zinc-400 sm:inline">· {activeSection}</span>
           </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            {navItems.map((item) => (
+          <div className="pointer-events-auto flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onCycleLeafMode}
+              title="Toggle falling autumn leaves intensity"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium tracking-wide backdrop-blur-md transition ${
+                leafMode === 'off'
+                  ? 'border-white/15 bg-black/50 text-zinc-400 hover:text-zinc-200'
+                  : 'border-amber-400/40 bg-black/60 text-amber-200 hover:border-amber-300'
+              }`}
+            >
+              <Leaf size={13} className={leafMode === 'breeze' ? 'animate-spin' : ''} />
+              <span className="hidden sm:inline">{leafLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onTriggerContact}
+              className="hidden items-center gap-1 rounded-full border border-white/20 bg-black/55 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-100 backdrop-blur-md transition hover:border-white hover:bg-white hover:text-black sm:inline-flex"
+            >
+              <span>Contact</span>
+              <ArrowUpRight size={13} />
+            </button>
+
+            <button
+              type="button"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="group flex h-10 w-10 flex-col items-end justify-center gap-[7px] rounded-full border border-white/15 bg-black/60 px-2.5 backdrop-blur-md transition hover:border-white/35"
+            >
+              <span
+                className={`block h-[1.5px] bg-white transition-all duration-300 ${
+                  menuOpen ? 'w-5 translate-y-[4.25px] rotate-45' : 'w-5'
+                }`}
+              />
+              <span
+                className={`block h-[1.5px] bg-white transition-all duration-300 ${
+                  menuOpen ? 'w-5 -translate-y-[4.25px] -rotate-45' : 'w-3 group-hover:w-5'
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <nav
+        aria-hidden={!menuOpen}
+        className={`fixed inset-0 z-30 flex flex-col justify-center bg-[#0b0b0d]/95 px-8 backdrop-blur-xl transition-opacity duration-300 md:px-20 ${
+          menuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        <div className="mx-auto w-full max-w-4xl">
+          <p className="editorial-label mb-6 text-amber-400/90">Navigation</p>
+          <div className="flex flex-col gap-2">
+            {navLinks.map((item, idx) => (
               <button
                 key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`text-sm font-medium transition-colors ${
-                  activeSection === item.id
-                    ? 'text-brand-400'
-                    : 'text-gray-300 hover:text-white'
-                }`}
+                type="button"
+                onClick={() => jumpTo(item.id)}
+                className="group flex items-baseline gap-4 py-1 text-left transition"
               >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden text-white hover:text-brand-400 transition-colors"
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {/* Mobile Navigation */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden mt-4 pb-4">
-            <div className="flex flex-col gap-4">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`text-left text-sm font-medium transition-colors ${
+                <span className="font-mono text-xs text-zinc-500 transition group-hover:text-amber-400">
+                  0{idx + 1}
+                </span>
+                <span
+                  className={`editorial-title text-4xl font-extrabold transition-colors sm:text-6xl ${
                     activeSection === item.id
-                      ? 'text-blue-400'
-                      : 'text-gray-300 hover:text-white'
+                      ? 'text-amber-400'
+                      : 'text-zinc-100 group-hover:text-zinc-400'
                   }`}
                 >
                   {item.label}
-                </button>
-              ))}
-            </div>
+                </span>
+              </button>
+            ))}
           </div>
-        )}
-      </div>
-    </nav>
+        </div>
+      </nav>
+    </>
   );
 }
